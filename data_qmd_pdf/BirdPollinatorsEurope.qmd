@@ -1,0 +1,701 @@
+---
+title: "Generalist passerine birds perform a functional role as pollinators in temperate Europe"
+subtitle: "Journal of Ecology"
+format: html
+toc: true
+---
+
+## Visitation of birds and insects to flowers
+
+```{r}
+#| label: load_libraries
+#| include: false
+library(DHARMa)
+library(lme4)
+library(gtsummary)
+```
+
+### Compare overall bird visitation rate between plant species.
+
+Visualise data, check model residuals and obtain summary statistics
+
+```{r}
+#| label: load_visitation
+visit.rate <- read.csv("VisitationPlant_JE.csv")
+visit.rate$PLANT<-as.factor(visit.rate$PLANT)
+plot(x = visit.rate$PLANT, y = visit.rate$n.real, main = "plant visitation")
+```
+
+```{r}
+#| label: model_visits
+modvisitP1 <- glmer(n.real ~ PLANT + offset(log(obs.mins)) +(1|PLANT.ID), family = poisson, data = visit.rate) 
+simulateResiduals(modvisitP1, plot = T) 
+```
+
+```{r}
+#| label: anova_visits
+anova(modvisitP1)
+```
+
+```{r}
+#| label: summary_visits
+summary(modvisitP1)
+```
+
+Rerun model with *S. caprea*, then *P. spinosa*, as references for contrast
+
+```{r}
+#| label: model_visits_contrasts_salcap
+modvisitP5 <- glmer(n.real ~ relevel(PLANT, "SAL.CAP.F") + offset(log(obs.mins)) +(1|PLANT.ID), family = poisson, data = visit.rate)
+summary(modvisitP5)
+anova(modvisitP5, update(modvisitP5, ~.-relevel(PLANT, "SAL.CAP.F")))
+```
+
+```{r}
+#| label: model_visits_contrasts_pruspi
+modvisitP6 <- glmer(n.real ~ relevel(PLANT, "PRU.SPI") + offset(log(obs.mins))+ (1|PLANT.ID), family = poisson, data = visit.rate) 
+summary(modvisitP6)
+```
+
+### Compare bird visits to insect visits per scan between focal plants, excluding *S. nigra* and *R. canina*. 
+Check model residuals, obtain summary statistics, assess significance of plant effect.
+
+```{r}
+#| label: load_insects
+insbirdF <- read.csv("InsBird_JE.csv")
+insbirdF$plant <- as.factor(insbirdF$plant)
+modbem <- glmer(cbind(birdtot, instot) ~ plant + (1|plant.id/plant), family=binomial, 
+    data=insbirdF[!(insbirdF$plant == "SAM.NIG" |  insbirdF$plant == "ROS.CAN"), ])
+
+simulateResiduals(modbem, plot=T)
+```
+
+```{r}
+#| label: summary_insects_mod
+summary(modbem)
+```
+
+```{r }
+#| label: aov_insects_mod
+anova(modbem, update(modbem, ~.-plant))
+```
+
+Relevels for *S. caprea* and *P. spinosa* for contrast
+
+```{r}
+#| label: relevel_visits_salcap
+modb <- glmer(cbind(birdtot, instot) ~ relevel(plant, "SAL.CAP.F") + (1|plant.id/plant), family=binomial, 
+    data=insbirdF[!(insbirdF$plant == "SAM.NIG" |  insbirdF$plant == "ROS.CAN"),])
+
+summary(modb)
+```
+
+```{r }
+#| label: relevel_visits_pruspi
+modc <- glmer(cbind(birdtot, instot) ~ relevel(plant, "PRU.SPI") + (1|plant.id/plant), family=binomial, 
+    data=insbirdF[!(insbirdF$plant == "SAM.NIG" |  insbirdF$plant == "ROS.CAN"),])
+
+summary(modc)
+```
+
+Obtain regression tables for re-levelled models
+
+```{r}
+#| label: relevel_regr_tab
+tBirdIns <- modb %>% tbl_regression()
+tBirdIns
+```
+
+```{r}
+#| label: tcBirdsTbl
+tcBirdIns <- modc %>% tbl_regression()
+tcBirdIns
+```
+
+## Fruitset analysis
+
+```{r}
+#| include: false
+#| label: load_fruitset_libs
+library(lme4) 
+library(multcomp) 
+library(emmeans) 
+library(tidyverse)
+library(car) 
+library(DHARMa)
+library(dplyr)
+```
+
+Visualise plant species sample sizes
+
+```{r}
+#| label: load_fruitset_dat
+fruitset.dat <- read.csv("Fruitset_JE.csv", sep=",", header = T, row.names = NULL)
+fruitset.dat$tmt <- as.factor(fruitset.dat$tmt)  
+fruitset.dat$plant.id = as.factor(fruitset.dat$plant.id)
+fruitset.dat$plant = as.factor(fruitset.dat$plant)
+table(fruitset.dat$plant)
+```
+
+### Test the prediction that the effect of pollinators varies among plant species
+Run model with plant species as an interaction term
+
+```{r}
+#| label: pollinator_mod
+allsppmod1 <- glmer(fruit ~ tmt * relevel(plant,"PRU.SPI") + offset(log(flowers)) + (1|plant/plant.id), family = poisson, data = fruitset.dat, control = glmerControl(optimizer = "bobyqa")) 
+simulateResiduals(allsppmod1, plot = T) 
+```
+
+```{r}
+#| label: summary_pollinator_mod
+summary(allsppmod1)
+```
+
+Obtain overall significance of interaction term using LRT()
+
+```{r}
+#| label: pollinator_ia
+allsppmod2 <- glmer(fruit ~ tmt + relevel(plant,"PRU.SPI") + offset(log(flowers)) + (1|plant/plant.id), family = poisson, data = fruitset.dat,control = glmerControl(optimizer = "bobyqa"))  
+anova(allsppmod1, allsppmod2)
+```
+
+### Compare between treatments for each individual species
+Split the data by plant species
+
+```{r}
+#| label: split_by_species
+fruitset.split <- split(fruitset.dat, fruitset.dat$plant)
+```
+
+For each species, run model and visualise residuals, calculate estimated marginal means across experimental treatments and plot, contrast em means and tablulate
+
+First, *Prunus spinosa*
+
+```{r}
+#| label: pruspi_poll_mod
+
+PruSpi.dat <- fruitset.split$PRU.SPI
+modPS2 <- glmer(fruit ~ tmt + offset(log(flowers)) + (1|plant.id), family = poisson, data = PruSpi.dat) 
+simulateResiduals(modPS2, plot = T) 
+```
+
+```{r}
+#| label: pruspi_poll_mod_summary
+
+summary(modPS2)
+```
+
+```{r}
+#| label: pruspi_poll_mod_emm
+
+PruSpi.emm <- emmeans(modPS2, specs = 'tmt', type = 'response')
+summary(PruSpi.emm)
+```
+
+```{r}
+#| label: pruspi_poll_mod_plot
+
+PruSpiEmm <- plot(PruSpi.emm, main = "PruSpi", comparisons = TRUE)
+PruSpiEmm
+```
+
+```{r}
+#| label: pruspi_poll_contrast
+
+con.PruSpi.emm <- contrast(PruSpi.emm, "pairwise", type = "response")
+con.PruSpi.emm
+```
+
+```{r}
+#| label: pruspi_poll_summ_emm
+
+tabPS <- summary(con.PruSpi.emm, infer = c(TRUE, TRUE)) 
+tabPS
+```
+
+*Crataegus monogyna*
+
+```{r}
+#| label: cramon_poll_mod
+
+CraMon.dat <- fruitset.split$CRA.MON
+modCM2 <- glmer(fruit ~ tmt + offset(log(flowers)) + (1|plant.id), family = poisson, data = CraMon.dat) 
+simulateResiduals(modCM2, plot = T)
+```
+
+```{r}
+#| label: cramon_poll_summary
+
+summary(modCM2)
+```
+
+```{r}
+#| label: cramon_poll_emm
+
+CraMon.emm <- emmeans(modCM2, specs = 'tmt', type = 'response')
+summary(CraMon.emm)
+```
+
+```{r}
+#| label: cramon_poll_plot
+
+CraMonEmm<-plot(CraMon.emm)
+CraMonEmm
+```
+
+```{r}
+#| label: cramon_poll_contrast
+
+con.modCM2.emm <- contrast(CraMon.emm, "pairwise", type = "response")
+con.modCM2.emm
+```
+
+```{r}
+#| label: cramon_poll_summ_emm
+
+tabCM <-summary(con.modCM2.emm, infer = c(TRUE, TRUE))
+tabCM
+```
+
+*Rhamnus cathartica*
+
+```{r}
+#| label: rhacat_poll_mod
+
+RhaCat.dat <- fruitset.split$RHA.CAT
+modRC2 <- glmer(fruit ~ tmt + offset(log(flowers)) + (1|plant.id), family = poisson, data = RhaCat.dat) 
+simulateResiduals(modRC2, plot = T) 
+```
+
+```{r}
+#| label: rhacat_poll_summary
+
+summary(modRC2)
+```
+
+```{r}
+#| label: rhacat_poll_emm
+
+RhaCat.emm <- emmeans(modRC2, specs = 'tmt', type = 'response')
+summary(RhaCat.emm)
+```
+
+```{r}
+#| label: rhacat_poll_plot
+
+RhaCatEmm<-plot(RhaCat.emm)
+RhaCatEmm
+```
+
+```{r}
+#| label: rhacat_poll_contrast
+
+con.modRC2.emm <- contrast(RhaCat.emm, "pairwise", type = "response")
+con.modRC2.emm
+```
+
+```{r}
+#| label: rhacat_poll_summ_emm
+
+tabRC <-summary(con.modRC2.emm, infer = c(TRUE, TRUE))
+tabRC
+```
+
+*Rosa canina*
+
+```{r}
+#| label: rosacan_poll_mod
+RosCan.dat <- fruitset.split$ROS.CAN
+modRosC2 <- glmer(fruit ~ tmt + offset(log(flowers)) + (1|plant.id), family = poisson, data = RosCan.dat) 
+simulateResiduals(modRosC2, plot = T)
+```
+
+```{r}
+#| label: rosacan_poll_summary
+summary(modRosC2)
+```
+
+```{r}
+#| label: rosacan_poll_emm
+RosCan.emm <- emmeans(modRosC2, specs = 'tmt', type = 'response')
+summary(RosCan.emm)
+```
+
+```{r}
+#| label: rosacan_poll_plot
+RosCanEmm<-plot(RosCan.emm)
+RosCanEmm
+```
+
+```{r}
+#| label: rosacan_poll_contrast_emm
+con.modRosC2.emm <- contrast(RosCan.emm, "pairwise", type = "response")
+con.modRosC2.emm
+```
+
+```{r}
+#| label: rosacan_poll_summ_emm
+tabRosC <- summary(con.modRosC2.emm, infer = c(TRUE, TRUE))
+tabRosC
+```
+
+*Sambucus nigra*
+
+```{r}
+#| label: samnig_poll_mod
+SamNig.dat <- fruitset.split$SAM.NIG
+modSN2 <- glmer(fruit ~ tmt + offset(log(flowers)) + (1|plant.id), family = poisson, data = SamNig.dat) 
+simulateResiduals(modSN2, plot = T)   # better but qq plot still not good
+```
+
+```{r}
+#| label: samnig_poll_summary
+summary(modSN2)
+```
+
+```{r}
+#| label: samnig_poll_emm
+SamNig.emm <- emmeans(modSN2, specs = 'tmt', type = 'response')
+summary(SamNig.emm)
+```
+
+```{r}
+#| label: samnig_poll_plot
+SamNigEmm<-plot(SamNig.emm)
+SamNigEmm
+```
+
+```{r}
+#| label: samnig_poll_contrast
+con.modSN2.emm <- contrast(SamNig.emm, "pairwise", type = "response")  
+con.modSN2.emm
+```
+
+```{r}
+#| label: samnig_poll_summ_emm
+tabSN <- summary(con.modSN2.emm, infer = c(TRUE, TRUE))  
+tabSN
+```
+
+*Frangula alnus*
+
+```{r}
+#| label: fraaln_poll_mod
+FraAln.dat <- fruitset.split$FRA.ALN
+modFA2 <- glmer(fruit ~ tmt + offset(log(flowers)) + (1|plant.id), family = poisson, data = FraAln.dat) 
+simulateResiduals(modFA2, plot = T)   
+```
+
+```{r}
+#| label: fraaln_poll_summary
+summary(modFA2)
+```
+
+```{r}
+#| label: fraaln_poll_emm
+FraAln.emm <- emmeans(modFA2, specs = 'tmt', type = 'response')
+summary(FraAln.emm)
+```
+
+```{r}
+#| label: fraaln_poll_plot
+FraAlnEmm<-plot(FraAln.emm)
+FraAlnEmm
+```
+
+```{r}
+#| label: fraaln_poll_contrasts
+con.modFA2.emm <- contrast(FraAln.emm, "pairwise", type = "response")    
+con.modFA2.emm
+```
+
+```{r}
+#| label: fraaln_poll_summ_emm
+tabFA <- summary(con.modFA2.emm, infer = c(TRUE, TRUE))   
+tabFA
+```
+
+### Test for differences between plant species in the contribution of birds to pollination
+
+Exclude all treatments except bird-excluded and open-access treatments
+
+```{r}
+#| label: plant_differences
+notpoll <- c("handcross", "poll_excl", "handself")
+fruitset.datbird <- fruitset.dat[!fruitset.dat$tmt%in%notpoll,]	
+fruitset.datbird$tmt <- factor(fruitset.datbird$tmt)	
+fruitset.datbird$plant <- as.factor(fruitset.datbird$plant)
+with(fruitset.datbird, table(plant))
+```
+
+Remove individuals missing either treatment, and calculate proportional fruitset
+
+```{r}
+#| label: subset_fruitset_data
+fruitset.datbird <- subset(fruitset.datbird, fruitset.datbird$plant != "ROS.CAN" | fruitset.datbird$plant.id != "6")
+fruitset.datbird <- subset(fruitset.datbird, fruitset.datbird$plant != "CRA.MON" | fruitset.datbird$plant.id != "9")
+fruitset.datbird$propset <- (fruitset.datbird$fruit / fruitset.datbird$flowers)
+```
+
+Calculate the log-odds ratio for open access vs. bird excluded fruitset, delete entries where zero fruitset for both tmts (NaN), apply Haldanes correction (add 0.5 to both numerator and denominator in ratio) to deal with zero fruitset in one or other tmt, compute log of odds ratio
+
+```{r}
+#| label: haldane_fruitset
+
+fruitset.datbird.odds<- fruitset.datbird %>% dplyr::select(plant, plant.id, tmt, propset)
+fruitset.datbird.odds <- spread(fruitset.datbird.odds, tmt, propset) %>% 
+  mutate(odds = (open_access)/(bird_excl))
+
+fruitset.datbird.odds <- fruitset.datbird.odds[!is.nan(fruitset.datbird.odds$odds),]
+fruitset.datbird.odds$odds1 <- (fruitset.datbird.odds$open_access+0.5)/(fruitset.datbird.odds$bird_excl + 0.5)
+fruitset.datbird.odds$ln.odds <- log(fruitset.datbird.odds$odds1)
+```
+
+Run model to test prediction, check residuals, obtain summary stats and obtain significance of plant effect
+
+```{r}
+#| label: plant_fruitset_mod
+mod3.lnodds.plant <- lmer(ln.odds ~ plant + (1|plant.id), data = fruitset.datbird.odds)
+simulateResiduals(mod3.lnodds.plant, plot = T)
+```
+
+```{r}
+#| label: plant_fruitset_mod_summ
+summary(mod3.lnodds.plant)
+```
+
+```{r}
+#| label: plant_fruitset_aov
+anova(mod3.lnodds.plant, update(mod3.lnodds.plant, ~.- plant))
+```
+
+## Network interactions
+
+```{r}
+#| include: false
+#| label: load_nwk_libraries
+
+library(tidyverse)
+library(tidyr)
+library(bipartite)
+```
+
+### Characterise associations between pollen vector bird species and the number of pollen grains (by plant species) carried per individual
+
+```{r}
+#| label: load_nwk_data
+speciespoll <- read.csv("BirdPollSp_JE.csv")
+speciespoll[,"pollensp"] <- as.factor(speciespoll[,"pollensp"])
+speciespoll$species<- as.factor(speciespoll$species)
+```
+
+Create dataframe for bipartite network and visualise interactions
+
+```{r}
+#| label: plant_pollen_nwk
+pollen.plant.nwk <- data.frame(higher = speciespoll$pollensp,
+                 lower = speciespoll$species,
+                 webID = "a", 
+                 freq = speciespoll$n)
+pollen.plant.nwk <- frame2webs(pollen.plant.nwk, varnames = c("lower", "higher", "webID", "freq"), type.out="list")
+visweb(pollen.plant.nwk$a)
+```
+
+Compute *network-level* metrics
+
+```{r}
+#| label: plant_pollen_nwk_metric
+
+networklevel(pollen.plant.nwk$a)
+```
+
+Compute *species-level* network interactions
+
+```{r}
+#| label: plant_pollen_spp_metric
+
+specieslevel(pollen.plant.nwk$a)
+```
+
+### Characterise associations between focal plant species and bird visitor species
+
+Create a dataset that calculates total observation time per plant species (otherwise bipartite sums each row and uses total number of visits per plant species by bird species, so interaction strength sensitive to differences in observation time between plant species)
+
+```{r}
+#| label: load_plant_pollen_vist_nwk
+dat <- read.csv("Visitation_JE.csv")
+visit_dat <- dat %>% 
+  distinct(PLANT, PLANT.ID, DATE, obs.mins) %>%
+  group_by(PLANT) %>%
+  summarise(total.obs = sum(obs.mins)) %>%
+  ungroup()
+```
+
+Adjust total visits per bird for each plant, by tallying by bird species for total observations each plant species, then joining dataset X (total time per plant species) and converting total visits to visits per total obs time (hrs)
+
+```{r}
+#| label: plant_pollen_vist_nwk
+
+visit.rate.network <- dat %>%
+  filter(VISITS > 0) %>%
+  group_by(PLANT, BIRD) %>%   
+  tally() %>%
+  ungroup()%>%
+  left_join(visit_dat, by = "PLANT") %>%
+  mutate(n.per.hr = n / ( total.obs/ 60)) %>%
+  as.data.frame()
+```
+
+Visualise the interaction network between plants and bird visitors
+
+```{r}
+#| label: plant_pollen_vist_binwk
+visit.rate.dat <- data.frame(higher = visit.rate.network$BIRD,
+              lower = visit.rate.network$PLANT,
+              webID = "a", 
+              freq = visit.rate.network$n.per.hr)
+
+visit.rate.dat.nwk <-frame2webs(visit.rate.dat, varnames = c("lower", "higher", "webID", "freq"), type.out="list")
+visweb(visit.rate.dat.nwk$a)
+```
+
+Compute *network-level* metrics for the visitation network
+
+```{r}
+#| label: plant_pollen_visit_nwk_metric
+
+networklevel(visit.rate.dat.nwk$a)
+```
+
+Compute *species-level* metrics for the visitation network
+
+```{r}
+#| label: plant_pollen_visit_spp_metric
+
+specieslevel(visit.rate.dat.nwk$a)
+```
+
+## Phenology of pollen vectors
+
+```{r}
+#| include: false
+#| label: load_phenol_libraries
+
+library(nlme)
+library(mgcv)
+```
+
+### Describe seasonal variation in the overall amount of pollen carried by birds
+Check residuals, obtain model statistics and visualise
+
+```{r}
+#| label: load_phenol_data
+
+pollenbydate.dat <- read.csv("BirdPollPhen_JE.csv")
+gam_week5 <- gam(log(POLLEN.TOTAL +1) ~ s(week, k=5), method = "REML", data = pollenbydate.dat)
+par(mfrow = c(2, 2))
+gam.check(gam_week5)
+```
+
+```{r}
+#| label: phenol_gam_summ
+summary(gam_week5)
+```
+
+```{r}
+#| label: phenol_gam_plot
+
+plot(gam_week5)
+```
+
+## Morphology of pollen vectors
+
+```{r}
+#| include: false
+#| label: load_morph_libraries
+
+library(tidyverse)
+library(lme4)
+library(DHARMa)
+library(glmmTMB)
+library(dabestr)
+library(dplyr)
+library(knitr)
+```
+
+### Analyse allometry of bill length by pollen vector category
+
+```{r}
+#| label: morph_mod
+birdmorph <- read.csv("BirdMorph_JE.csv", sep=",", header = T, row.names = NULL, stringsAsFactors = TRUE)
+log.glz <- lm(log(BILL.N) ~ log(WGT)*class.B, data = birdmorph)
+simulateResiduals(log.glz, plot = T)
+```
+
+```{r}
+#| label: morph_mod_summ
+summary(log.glz)
+```
+
+```{r}
+#| label: morph_mod_aov
+anova(log.glz)
+```
+
+Extract slope and exponentiate intercept for each pollen vector class to report table of allometric relationships.
+
+```{r}
+#| label: allometry_table
+
+slope.nonpoll = log.glz$coefficients['log(WGT)']
+int.nonpoll = exp(log.glz$coefficients['(Intercept)'])
+
+log.glz.poll = lm(log(BILL.N) ~ log(WGT)*relevel(class.B,"poll"), data = birdmorph)
+slope.poll = log.glz.poll$coefficients['log(WGT)']
+int.poll = exp(log.glz.poll$coefficients['(Intercept)'])
+                  
+log.glz.posspoll = lm(log(BILL.N) ~ log(WGT)*relevel(class.B,"poss.poll"), data = birdmorph)
+slope.posspoll = log.glz.posspoll$coefficients['log(WGT)']
+int.posspoll = exp(log.glz.posspoll$coefficients['(Intercept)'])
+
+results.df <- data.frame(
+  Group = c("nonpoll", "poll", "posspoll"),
+  slope = c(slope.nonpoll, slope.poll, slope.posspoll),
+  int = c(int.nonpoll, int.poll, int.posspoll)
+)
+
+kable(results.df, caption = "Slopes and Intercepts by Group")
+```
+
+### Compute estimate plot for tongue brush length by flower visitor category. 
+Compute measure for proportional length of tongue brush to tongue, and remove rows without brush proportion.
+
+```{r}
+#| label: morph_estimate
+#| 
+birdmorph <- birdmorph %>% 
+  mutate(prop.brush = TringBRUSH.L/TringTONGUE.L)
+
+birdmorph.x <- birdmorph %>% 
+  drop_na(c("class.T", "prop.brush"))   
+
+birdmorph.x <- droplevels(birdmorph.x)
+```
+
+Load the data to package `dabestr`
+
+```{r}
+#| label: data_to_dabestr
+
+two.groups.unpaired <- load(birdmorph.x, 
+                            x = class.T, y = prop.brush,
+                            idx = c("Other", "Floral visitor"))
+```
+
+Calculate effect size of the difference between categories
+
+```{r}
+#| label: morph_eff
+two_groups_unpaired.mean_diff <- mean_diff(two.groups.unpaired)
+two_groups_unpaired.mean_diff
+```

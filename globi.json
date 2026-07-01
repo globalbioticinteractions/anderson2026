@@ -1,0 +1,87 @@
+{
+  "@context" : [ "http://www.w3.org/ns/csvw", {
+    "@language" : "en"
+  } ],
+  "rdfs:comment" : [ "inspired by https://www.w3.org/TR/2015/REC-tabular-data-model-20151217/" ],
+  "tables" : [ {
+    "@context" : [ "http://www.w3.org/ns/csvw", {
+      "@language" : "en"
+    } ],
+    "rdfs:comment" : [ "inspired by https://www.w3.org/TR/2015/REC-tabular-data-model-20151217/" ],
+    "url" : "file:///home/jorrit/proj/globi/data-new/anderson2026/data_qmd_pdf/Visitation_JE.csv",
+    "dcterms:bibliographicCitation" : "Anderson, Sandra; Perry, George; Thorogood, Rose (2026). Data and code to accompany Anderson et al. 2026, JoE Generalist passerine birds perform a functional role as pollinators in temperate Europe. The University of Auckland. Dataset. https://doi.org/10.17608/k6.auckland.31668253.v2",
+    "delimiter" : ",",
+    "headerRowCount" : 1,
+    "null" : [ "0", "", "NA" ],
+    "tableSchema" : {
+      "columns" : [ {
+        "name" : "",
+        "titles" : "",
+        "datatype" : "string"
+      }, {
+        "name" : "targetTaxonName",
+        "titles" : "PLANT",
+        "datatype" : "string"
+      }, {
+        "name" : "localityName",
+        "titles" : "site",
+        "datatype" : "string"
+      }, {
+        "name" : "plant.id",
+        "titles" : "plant.id",
+        "datatype" : "string"
+      }, {
+        "name" : "PLANT.ID2",
+        "titles" : "PLANT.ID2",
+        "datatype" : "string"
+      }, {
+        "name" : "http://rs.tdwg.org/dwc/terms/eventDate",
+        "titles" : "DATE",
+        "datatype" : {
+          "format": "dd/MM/YYYY",
+          "base": "date"
+        }
+      }, {
+        "name" : "obs.mins",
+        "titles" : "obs.mins",
+        "datatype" : "string"
+      }, {
+        "name" : "no.infl",
+        "titles" : "no.infl",
+        "datatype" : "string"
+      }, {
+        "name" : "sourceTaxonName",
+        "titles" : "BIRD",
+        "datatype" : "string"
+      }, {
+        "name" : "int.sec",
+        "titles" : "int.sec",
+        "datatype" : "string"
+      }, {
+        "name" : "outx",
+        "titles" : "outx",
+        "datatype" : "string"
+      }, {
+        "name" : "interactionTypeName",
+        "titles" : "VISITS",
+        "datatype" : "string"
+      }, {
+        "name" : "for.",
+        "titles" : "for.",
+        "datatype" : "string"
+      }, {
+        "name" : "notes",
+        "titles" : "notes",
+        "datatype" : "string"
+      }, {
+        "name" : "X",
+        "titles" : "X",
+        "datatype" : "string"
+      }, {
+        "name" : "PLANT.ID",
+        "titles" : "PLANT.ID",
+        "datatype" : "string"
+      } ]
+    }
+  } ]
+}

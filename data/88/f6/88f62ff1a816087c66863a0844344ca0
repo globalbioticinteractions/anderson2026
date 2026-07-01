@@ -1,0 +1,14 @@
+<https://preston.guoda.bio> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/prov#SoftwareAgent> <urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> .
+<https://preston.guoda.bio> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/prov#Agent> <urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> .
+<https://preston.guoda.bio> <http://purl.org/dc/terms/description> "Preston is a software program that finds, archives and provides access to biodiversity datasets."@en <urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> .
+<urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/prov#Activity> <urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> .
+<urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> <http://purl.org/dc/terms/description> "An activity that assigns an alias to a content hash"@en <urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> .
+<urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> <http://www.w3.org/ns/prov#startedAtTime> "2026-07-01T20:25:34.255Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> <urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> .
+<urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> <http://www.w3.org/ns/prov#wasStartedBy> <https://preston.guoda.bio> <urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> .
+<https://doi.org/10.5281/zenodo.1410543> <http://www.w3.org/ns/prov#usedBy> <urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> <urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> .
+<https://doi.org/10.5281/zenodo.1410543> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://purl.org/dc/dcmitype/Software> <urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> .
+<https://doi.org/10.5281/zenodo.1410543> <http://purl.org/dc/terms/bibliographicCitation> "Jorrit Poelen, Icaro Alzuru, & Michael Elliott. 2018-2026. Preston: a biodiversity dataset tracker (Version 0.11.6@46d0c123db0240a2f88a5c0084b10a1527affc30) [Software]. Zenodo. https://doi.org/10.5281/zenodo.1410543"@en <urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> .
+<urn:uuid:0659a54f-b713-4f86-a917-5be166a14110> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/prov#Entity> <urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> .
+<urn:uuid:0659a54f-b713-4f86-a917-5be166a14110> <http://purl.org/dc/terms/description> "A biodiversity dataset graph archive."@en <urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> .
+<hash://md5/84b0da785423c3636bf91feb6f326da5> <http://www.w3.org/ns/prov#usedBy> <urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> <urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> .
+<https://auckland.figshare.com/ndownloader/articles/31668253/versions/2> <http://purl.org/pav/hasVersion> <hash://md5/d84aad752da9e8e81f6b9bae35368466> <urn:uuid:12d4ad68-001e-4da2-a9a5-abcdf9f8af54> .
