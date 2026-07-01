@@ -4,14 +4,23 @@ Configuration to help Global Biotic Interactions (GloBI, https://globalbioticint
 
 Anderson, Sandra; Perry, George; Thorogood, Rose (2026). Data and code to accompany Anderson et al. 2026, JoE Generalist passerine birds perform a functional role as pollinators in temperate Europe. The University of Auckland. Dataset. https://doi.org/10.17608/k6.auckland.31668253.v2
 
+as referenced in:
+
+Anderson, S. H., Perry, G. L. W., & Thorogood, R. (2026). Generalist passerine birds perform a functional role as pollinators in temperate Europe. Journal of Ecology, 114, e70361. https://doi.org/10.1111/1365-2745.70361
+
 
 # Provenance
 
 ## for humans
 
+After downloading ```31668253.zip``` with ```hash://md5/d84aad752da9e8e81f6b9bae35368466``` from 
+https://auckland.figshare.com/ndownloader/articles/31668253/versions/2 , the file 
+data_qmd_pdf/Visitation_JE.csv with ```hash://md5/d26b9a9a733f7ccf623ade516fcda872``` was obtained on unzipping ```31668253.zip``` .
 
 
 ## for machines
+
+
 
 ```
 

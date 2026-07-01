@@ -8,7 +8,7 @@
       "@language" : "en"
     } ],
     "rdfs:comment" : [ "inspired by https://www.w3.org/TR/2015/REC-tabular-data-model-20151217/" ],
-    "url" : "file:///home/jorrit/proj/globi/data-new/anderson2026/data_qmd_pdf/Visitation_JE.csv",
+    "url" : "data_qmd_pdf/Visitation_JE.csv",
     "dcterms:bibliographicCitation" : "Anderson, Sandra; Perry, George; Thorogood, Rose (2026). Data and code to accompany Anderson et al. 2026, JoE Generalist passerine birds perform a functional role as pollinators in temperate Europe. The University of Auckland. Dataset. https://doi.org/10.17608/k6.auckland.31668253.v2",
     "delimiter" : ",",
     "headerRowCount" : 1,
